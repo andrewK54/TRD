@@ -4,10 +4,14 @@ public class Cannon : MonoBehaviour
 {
    [SerializeField] private GameObject cannonModel;
    [SerializeField] private GameObject cannonballPrefab;
+
+   [SerializeField] private float cannonBallLifetime = 5f;
+   private Transform gunPivot;
     private Transform gunCannon;
     void Start()
     {
-        gunCannon = cannonModel.transform.Find("Gun");
+        gunPivot = cannonModel.transform.Find("GunPivot");
+        gunCannon = gunPivot.Find("Gun");
 
         if(gunCannon == null)
         {
@@ -19,16 +23,22 @@ public class Cannon : MonoBehaviour
     {
         if(gunCannon == null) return;
 
-        float gunPositionX = gunCannon.localPosition.x;
-        float gunSize = gunCannon.localScale.x;
+        Transform muzzle = gunCannon.Find("Muzzle");
 
-        float spawnPositionX = gunPositionX + (gunSize/2f);
+        if(muzzle == null)
+        {
+            Debug.LogError("Muzzle was not found in gun cannon.");
+            return;
+        }
+
+        
         GameObject cannonball = Instantiate(
             cannonballPrefab,
-            new Vector3(spawnPositionX, gunCannon.position.y, gunCannon.position.z),
-            gunCannon.rotation
+            muzzle.position,
+            muzzle.rotation
         );
 
+        Destroy(cannonball, cannonBallLifetime);
         Rigidbody rb = cannonball.GetComponent<Rigidbody>();
 
         if(rb == null) {
@@ -36,9 +46,11 @@ public class Cannon : MonoBehaviour
             return;
         }
 
-        Vector3 forceDirection = gunCannon.right;
+        Vector3 forceDirection = muzzle.right;
 
         rb.AddForce(forceDirection * power, ForceMode.Impulse);
+
+
     }
     
     void Update()

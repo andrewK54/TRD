@@ -14,7 +14,7 @@ public class CannonTest : MonoBehaviour
     void Start()
     {
         cannonScript = cannon.GetComponent<Cannon>();
-        gunCannon = cannon.transform.Find("Gun");
+        gunCannon = cannon.transform.Find("GunPivot");
     }
 
     // Update is called once per frame
@@ -34,6 +34,14 @@ public class CannonTest : MonoBehaviour
         {
             angle -= 5f;
             gunCannon.localRotation = Quaternion.Euler(0,0,angle);
+        }
+        if(Input.GetKeyDown(KeyCode.LeftArrow))
+        {
+            cannon.transform.Rotate(0,-5f,0);
+        }
+        if(Input.GetKeyDown(KeyCode.RightArrow))
+        {
+            cannon.transform.Rotate(0,5f,0);
         }
     }
 
